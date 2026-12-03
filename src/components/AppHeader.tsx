@@ -17,8 +17,9 @@
  */
 
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { getMyResearchRoleFn } from "@/lib/research/research.functions";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,6 +32,14 @@ import { Button } from "@/components/ui/button";
 export function AppHeader({ email }: { email?: string | null | undefined }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+
+  const researchRoleQuery = useQuery({
+    queryKey: ["research-role"],
+    queryFn: () => getMyResearchRoleFn(),
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+  });
+  const hasResearchAccess = Boolean(researchRoleQuery.data?.role);
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -46,6 +55,16 @@ export function AppHeader({ email }: { email?: string | null | undefined }) {
           Reeda
         </Link>
         <div className="flex items-center gap-1">
+          {hasResearchAccess && (
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              className="squircle text-muted-foreground hover:text-foreground"
+            >
+              <Link to="/dashboard">Research</Link>
+            </Button>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -57,6 +76,14 @@ export function AppHeader({ email }: { email?: string | null | undefined }) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44">
+              {hasResearchAccess && (
+                <>
+                  <DropdownMenuItem asChild>
+                    <Link to="/dashboard">Research dashboard</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                </>
+              )}
               <DropdownMenuItem asChild>
                 <Link to="/plugins">Plugins</Link>
               </DropdownMenuItem>

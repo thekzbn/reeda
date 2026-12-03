@@ -17,12 +17,16 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TestRouteImport } from './routes/test'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as ApiResearchPurgeRouteImport } from './routes/api/research-purge'
 import { Route as AuthenticatedDocumentsDocumentIdRouteImport } from './routes/_authenticated/documents.$documentId'
 import { Route as AuthenticatedPluginsIndexRouteImport } from './routes/_authenticated/plugins.index'
 import { Route as AuthenticatedPluginsPluginIdRouteImport } from './routes/_authenticated/plugins.$pluginId'
 import { Route as AuthenticatedPluginsNewRouteImport } from './routes/_authenticated/plugins.new'
+import { Route as Form1IndexRouteImport } from './routes/form/1/index'
+import { Route as Form1WithdrawRouteImport } from './routes/form/1/withdraw'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -63,6 +67,11 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
@@ -72,6 +81,11 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiResearchPurgeRoute = ApiResearchPurgeRouteImport.update({
+  id: '/api/research-purge',
+  path: '/api/research-purge',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedDocumentsDocumentIdRoute =
   AuthenticatedDocumentsDocumentIdRouteImport.update({
@@ -96,6 +110,16 @@ const AuthenticatedPluginsNewRoute = AuthenticatedPluginsNewRouteImport.update({
   path: '/plugins/new',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const Form1IndexRoute = Form1IndexRouteImport.update({
+  id: '/form/1/',
+  path: '/form/1/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Form1WithdrawRoute = Form1WithdrawRouteImport.update({
+  id: '/form/1/withdraw',
+  path: '/form/1/withdraw',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -105,12 +129,16 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/test': typeof TestRoute
   '/welcome': typeof WelcomeRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/api/research-purge': typeof ApiResearchPurgeRoute
   '/documents/$documentId': typeof AuthenticatedDocumentsDocumentIdRoute
   '/plugins/$pluginId': typeof AuthenticatedPluginsPluginIdRoute
   '/plugins/new': typeof AuthenticatedPluginsNewRoute
+  '/form/1/withdraw': typeof Form1WithdrawRoute
   '/plugins/': typeof AuthenticatedPluginsIndexRoute
+  '/form/1/': typeof Form1IndexRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
@@ -119,13 +147,17 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/test': typeof TestRoute
   '/welcome': typeof WelcomeRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/api/research-purge': typeof ApiResearchPurgeRoute
   '/': typeof AuthenticatedIndexRoute
   '/documents/$documentId': typeof AuthenticatedDocumentsDocumentIdRoute
   '/plugins/$pluginId': typeof AuthenticatedPluginsPluginIdRoute
   '/plugins/new': typeof AuthenticatedPluginsNewRoute
+  '/form/1/withdraw': typeof Form1WithdrawRoute
   '/plugins': typeof AuthenticatedPluginsIndexRoute
+  '/form/1': typeof Form1IndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -136,13 +168,17 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/test': typeof TestRoute
   '/welcome': typeof WelcomeRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/api/research-purge': typeof ApiResearchPurgeRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/documents/$documentId': typeof AuthenticatedDocumentsDocumentIdRoute
   '/_authenticated/plugins/$pluginId': typeof AuthenticatedPluginsPluginIdRoute
   '/_authenticated/plugins/new': typeof AuthenticatedPluginsNewRoute
+  '/form/1/withdraw': typeof Form1WithdrawRoute
   '/_authenticated/plugins/': typeof AuthenticatedPluginsIndexRoute
+  '/form/1/': typeof Form1IndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -154,12 +190,16 @@ export interface FileRouteTypes {
     | '/terms'
     | '/test'
     | '/welcome'
+    | '/dashboard'
     | '/onboarding'
     | '/settings'
+    | '/api/research-purge'
     | '/documents/$documentId'
     | '/plugins/$pluginId'
     | '/plugins/new'
+    | '/form/1/withdraw'
     | '/plugins/'
+    | '/form/1/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth'
@@ -168,13 +208,17 @@ export interface FileRouteTypes {
     | '/terms'
     | '/test'
     | '/welcome'
+    | '/dashboard'
     | '/onboarding'
     | '/settings'
+    | '/api/research-purge'
     | '/'
     | '/documents/$documentId'
     | '/plugins/$pluginId'
     | '/plugins/new'
+    | '/form/1/withdraw'
     | '/plugins'
+    | '/form/1'
   id:
     | '__root__'
     | '/_authenticated'
@@ -184,13 +228,17 @@ export interface FileRouteTypes {
     | '/terms'
     | '/test'
     | '/welcome'
+    | '/_authenticated/dashboard'
     | '/_authenticated/onboarding'
     | '/_authenticated/settings'
+    | '/api/research-purge'
     | '/_authenticated/'
     | '/_authenticated/documents/$documentId'
     | '/_authenticated/plugins/$pluginId'
     | '/_authenticated/plugins/new'
+    | '/form/1/withdraw'
     | '/_authenticated/plugins/'
+    | '/form/1/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -201,6 +249,9 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   TestRoute: typeof TestRoute
   WelcomeRoute: typeof WelcomeRoute
+  ApiResearchPurgeRoute: typeof ApiResearchPurgeRoute
+  Form1WithdrawRoute: typeof Form1WithdrawRoute
+  Form1IndexRoute: typeof Form1IndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -261,6 +312,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/onboarding': {
       id: '/_authenticated/onboarding'
       path: '/onboarding'
@@ -274,6 +332,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings'
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/research-purge': {
+      id: '/api/research-purge'
+      path: '/api/research-purge'
+      fullPath: '/api/research-purge'
+      preLoaderRoute: typeof ApiResearchPurgeRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/documents/$documentId': {
       id: '/_authenticated/documents/$documentId'
@@ -303,10 +368,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPluginsNewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/form/1/': {
+      id: '/form/1/'
+      path: '/form/1'
+      fullPath: '/form/1/'
+      preLoaderRoute: typeof Form1IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/form/1/withdraw': {
+      id: '/form/1/withdraw'
+      path: '/form/1/withdraw'
+      fullPath: '/form/1/withdraw'
+      preLoaderRoute: typeof Form1WithdrawRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
@@ -317,6 +397,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
@@ -337,6 +418,9 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   TestRoute: TestRoute,
   WelcomeRoute: WelcomeRoute,
+  ApiResearchPurgeRoute: ApiResearchPurgeRoute,
+  Form1WithdrawRoute: Form1WithdrawRoute,
+  Form1IndexRoute: Form1IndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
