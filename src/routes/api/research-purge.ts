@@ -17,27 +17,47 @@
  */
 
 import { createFileRoute } from "@tanstack/react-router";
-import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 
 export const Route = createFileRoute("/api/research-purge")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const authError = await authenticateCronRequest(request);
-        if (authError) return authError;
+        const supabaseUrl =
+          import.meta.env["VITE_SUPABASE_URL"] || process.env["SUPABASE_URL"];
+        const publishableKey =
+          import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
+          process.env["SUPABASE_PUBLISHABLE_KEY"];
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data, error } = await supabaseAdmin.rpc("purge_expired_research_studies");
-        if (error) {
-          return new Response(JSON.stringify({ ok: false, error: error.message }), {
-            status: 500,
-            headers: { "Content-Type": "application/json" },
-          });
+        if (!supabaseUrl || !publishableKey) {
+          return new Response(
+            JSON.stringify({ ok: false, error: "Supabase URL or publishable key is missing." }),
+            {
+              status: 500,
+              headers: { "Content-Type": "application/json" },
+            },
+          );
         }
 
-        return new Response(JSON.stringify({ ok: true, deletedResponses: data ?? 0 }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
+        const headers = new Headers({
+          "Content-Type": "application/json",
+          apikey: publishableKey,
+        });
+        const authHeader = request.headers.get("authorization");
+        if (authHeader) {
+          headers.set("Authorization", authHeader);
+        }
+
+        const response = await fetch(`${supabaseUrl}/functions/v1/research-purge`, {
+          method: "POST",
+          headers,
+        });
+
+        const body = await response.text();
+        return new Response(body, {
+          status: response.status,
+          headers: {
+            "Content-Type": response.headers.get("content-type") ?? "application/json",
+          },
         });
       },
     },

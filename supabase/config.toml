@@ -1,1 +1,10 @@
 project_id = "nqsxkisjzxoxnqzjpsih"
+
+[functions.research-public]
+verify_jwt = false
+
+[functions.research-purge]
+verify_jwt = false
+
+[functions.research-admin]
+verify_jwt = true

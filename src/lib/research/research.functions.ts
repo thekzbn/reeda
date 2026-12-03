@@ -20,6 +20,7 @@ import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { supabase as publicSupabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import {
   FORM_1_V1_2,
@@ -95,22 +96,39 @@ export interface DashboardPayload {
   exportLog: ExportLogRecord[];
 }
 
-function generateWithdrawalCode(): Promise<string> {
-  return import("node:crypto").then(({ randomBytes }) => {
-    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    const bytes = randomBytes(12);
-    let raw = "";
-    for (let i = 0; i < 12; i++) {
-      raw += alphabet[bytes[i]! % alphabet.length];
-    }
-    return `REEDA-${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}`;
+async function invokeEdgeFunction<T>(
+  client: SupabaseClient<Database>,
+  functionName: string,
+  body: Record<string, unknown>,
+): Promise<T> {
+  const { data, error } = await client.functions.invoke<T & { error?: string }>(functionName, {
+    body,
   });
-}
 
-async function hashWithdrawalCode(code: string): Promise<string> {
-  const { createHash } = await import("node:crypto");
-  const normalized = code.trim().toUpperCase();
-  return createHash("sha256").update(normalized, "utf8").digest("hex");
+  if (error) {
+    let message = error.message || "Request failed.";
+    const context = (error as { context?: unknown }).context;
+    if (context && typeof (context as Response).json === "function") {
+      try {
+        const errBody = (await (context as Response).clone().json()) as { error?: unknown };
+        if (typeof errBody?.error === "string" && errBody.error) {
+          message = errBody.error;
+        }
+      } catch {
+        // Ignore non-JSON error bodies
+      }
+    }
+    throw new Error(message);
+  }
+
+  if (!data) {
+    throw new Error("Empty response from edge function.");
+  }
+  if (typeof (data as { error?: unknown }).error === "string") {
+    throw new Error((data as { error: string }).error);
+  }
+
+  return data;
 }
 
 function csvEscape(value: string): string {
@@ -145,23 +163,15 @@ async function requireResearcherContext(
 export const getPublicStudyMetaFn = createServerFn({ method: "GET" })
   .validator(z.object({ studyId: z.number().int().positive() }))
   .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: study, error } = await supabaseAdmin
-      .from("research_studies")
-      .select("id, title, active_version, status")
-      .eq("id", data.studyId)
-      .maybeSingle();
-
-    if (error || !study) {
-      throw new Error("Study not found.");
-    }
-
-    return {
-      id: study.id,
-      title: study.title,
-      activeVersion: study.active_version,
-      status: study.status as "open" | "closed",
-    };
+    return invokeEdgeFunction<{
+      id: number;
+      title: string;
+      activeVersion: string;
+      status: "open" | "closed";
+    }>(publicSupabase, "research-public", {
+      action: "getStudyMeta",
+      studyId: data.studyId,
+    });
   });
 
 export const submitSurveyResponseFn = createServerFn({ method: "POST" })
@@ -183,36 +193,13 @@ export const submitSurveyResponseFn = createServerFn({ method: "POST" })
       throw new Error(validated.error);
     }
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: study, error: studyError } = await supabaseAdmin
-      .from("research_studies")
-      .select("id, status, active_version")
-      .eq("id", data.studyId)
-      .maybeSingle();
-
-    if (studyError || !study) {
-      throw new Error("Study not found.");
-    }
-    if (study.status !== "open") {
-      throw new Error("This survey is now closed and no longer accepting responses.");
-    }
-
-    const withdrawalCode = await generateWithdrawalCode();
-    const tokenHash = await hashWithdrawalCode(withdrawalCode);
-
-    const { error: insertError } = await supabaseAdmin.from("survey_responses").insert({
-      study_id: data.studyId,
-      questionnaire_version: study.active_version,
-      answers: validated.answers as unknown as Record<string, never>,
-      duration_seconds: data.durationSeconds ?? null,
-      withdrawal_token_hash: tokenHash,
+    return invokeEdgeFunction<{ withdrawalCode: string }>(publicSupabase, "research-public", {
+      action: "submitResponse",
+      studyId: data.studyId,
+      version: data.version,
+      answers: validated.answers,
+      durationSeconds: data.durationSeconds ?? null,
     });
-
-    if (insertError) {
-      throw new Error("Could not save your response. Please try again.");
-    }
-
-    return { withdrawalCode };
   });
 
 export const withdrawSurveyResponseFn = createServerFn({ method: "POST" })
@@ -223,21 +210,11 @@ export const withdrawSurveyResponseFn = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    const tokenHash = await hashWithdrawalCode(data.withdrawalCode);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: deletedRows, error } = await supabaseAdmin
-      .from("survey_responses")
-      .delete()
-      .eq("study_id", data.studyId)
-      .eq("withdrawal_token_hash", tokenHash)
-      .select("id");
-
-    if (error) {
-      throw new Error("Could not process withdrawal right now.");
-    }
-
-    return { deleted: (deletedRows?.length ?? 0) > 0 };
+    return invokeEdgeFunction<{ deleted: boolean }>(publicSupabase, "research-public", {
+      action: "withdrawResponse",
+      studyId: data.studyId,
+      withdrawalCode: data.withdrawalCode,
+    });
   });
 
 // --- Authenticated researcher endpoints ---
@@ -619,14 +596,9 @@ export const deleteAllStudyDataFn = createServerFn({ method: "POST" })
     const { role } = await requireResearcherContext(context.supabase);
     if (role !== "owner") throw new Error("Only the study owner can delete study data.");
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    await Promise.all([
-      supabaseAdmin.from("survey_responses").delete().eq("study_id", data.studyId),
-      supabaseAdmin.from("finding_memos").delete().eq("study_id", data.studyId),
-      supabaseAdmin.from("theme_codes").delete().eq("study_id", data.studyId),
-      supabaseAdmin.from("research_export_log").delete().eq("study_id", data.studyId),
-    ]);
-
-    return { deleted: true };
+    return invokeEdgeFunction<{ deleted: boolean }>(context.supabase, "research-admin", {
+      action: "deleteAllStudyData",
+      studyId: data.studyId,
+      confirmText: data.confirmText,
+    });
   });
