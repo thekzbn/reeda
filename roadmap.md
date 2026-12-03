@@ -1,0 +1,5 @@
+- [ ] Define and test the version 1.2 questionnaire, participant flow, anonymous submit, and withdrawal.
+- [ ] Add isolated research data, researcher roles, audit trail, and 36-month scheduled retention.
+- [ ] Build Findings, Compare, Tensions, Voices, Respondents, and owner study settings.
+- [ ] Verify consent, survey rules, withdrawal, access control, CSV audit, and responsive layouts.
+- [ ] Confirm the current production build and preview are clean; grant initial owner after the email answer.

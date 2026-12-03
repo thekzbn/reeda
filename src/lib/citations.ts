@@ -201,7 +201,7 @@ export async function saveDocumentCitation(
         user_id: userId,
         source_type: clean.source_type,
         title: clean.title,
-        authors: clean.authors as unknown as Json,
+        authors: clean.authors as unknown as Exclude<Json, null>,
         publication_year: clean.publication_year,
         publisher_or_journal: clean.publisher_or_journal,
         doi_or_url: clean.doi_or_url,
@@ -269,7 +269,7 @@ export async function addNoteReference(
       document_id: documentId,
       user_id: userId,
       citation_key: key,
-      reference_data: clean as unknown as Json,
+      reference_data: clean as unknown as Exclude<Json, null>,
     })
     .select("*")
     .single();
@@ -296,7 +296,7 @@ export async function updateNoteReference(
 
   const { error } = await supabase
     .from("note_references")
-    .update({ reference_data: clean as unknown as Json })
+    .update({ reference_data: clean as unknown as Exclude<Json, null> })
     .eq("id", id);
 
   if (error) throw new CitationError("We could not update that reference.");

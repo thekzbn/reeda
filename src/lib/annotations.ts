@@ -165,7 +165,7 @@ export async function syncPendingAnnotations(documentId: string): Promise<void> 
           page_number: input.pageNumber,
           annotation_type: input.type,
           selected_text: input.selectedText,
-          geometry: input.geometry as unknown as Json,
+          geometry: input.geometry as unknown as Exclude<Json, null>,
         })),
       );
 
@@ -247,7 +247,7 @@ export async function createDocumentAnnotations(
             page_number: input.pageNumber,
             annotation_type: input.type,
             selected_text: input.selectedText,
-            geometry: input.geometry as unknown as Json,
+            geometry: input.geometry as unknown as Exclude<Json, null>,
           })),
         )
         .select(
