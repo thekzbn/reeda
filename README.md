@@ -45,11 +45,11 @@ Reeda is a server-rendered React application using [TanStack Start](https://tans
 | File storage   | Supabase Storage                       | PDF file storage with signed URLs and per-user isolation    |
 | Authentication | Supabase Auth                          | OAuth providers, email/password, phone OTP                  |
 | Data fetching  | TanStack Query                         | Client-side caching, query invalidation, optimistic updates |
-| Deployment     | Nitro (Cloudflare target)              | Edge-compatible server output                               |
+| Deployment     | Nitro (Cloudflare / Vercel)            | Server and edge-compatible output                           |
 
 The storage layer is built on an abstract `StorageProvider` interface, making it possible to add alternative backends (the type system already accounts for Google Drive and OneDrive) without changing the rest of the application.
 
-Row-level security is enforced at the database level. Every table (profiles, documents, document_notes) and the storage bucket have RLS policies that restrict access to the owning user. The server never trusts client-submitted user IDs for data access.
+Row-level security is enforced at the database level. User tables (`profiles`, `documents`, `document_notes`) and the storage bucket restrict access to the owning user, and the research tables are isolated behind role-checked RLS policies and server functions. The server never trusts client-submitted user IDs for data access.
 
 ## Research direction
 
@@ -57,7 +57,7 @@ Reeda is being developed alongside an ongoing investigation into how people actu
 
 The long-term question is broad: _what should digital reading look like?_ The project does not assume that today's PDF readers and productivity tools have already answered that question well. Instead, it treats the design of the reading environment as an open problem worth investigating carefully.
 
-No formal research findings have been published yet. The product itself is the first artifact of this investigation.
+The repository includes an anonymous participant survey at `/form/1` (with response withdrawal at `/form/1/withdraw`) and a role-gated `/dashboard` workspace for reviewing findings, segment comparisons, say/do tensions, coded responses, and study retention. No formal research findings have been published yet.
 
 ## Development
 
@@ -86,16 +86,19 @@ VITE_SUPABASE_URL=<your-supabase-url>
 VITE_SUPABASE_PUBLISHABLE_KEY=<your-supabase-anon-key>
 SUPABASE_URL=<your-supabase-url>
 SUPABASE_PUBLISHABLE_KEY=<your-supabase-anon-key>
+SUPABASE_SERVICE_ROLE_KEY=<your-supabase-service-role-key>
 ```
 
-Never commit secrets to the repository. The `.env.local` file is gitignored.
+`SUPABASE_SERVICE_ROLE_KEY` is required on the server for the `/form/1` survey endpoints and `/dashboard` research functions. Never commit secrets to the repository. `.env*` files are gitignored.
 
 ### Other commands
 
 ```bash
 bun run build        # Production build
 bun run preview      # Preview the production build
+bun run typecheck    # TypeScript check
 bun run lint         # Run ESLint
+bun run test:e2e     # Run Playwright E2E tests
 bun run format       # Format with Prettier
 ```
 
