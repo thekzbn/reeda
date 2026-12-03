@@ -143,7 +143,7 @@ async function requireResearcherContext(
 // Intentionally do NOT use requireSupabaseAuth, cookies, or request headers.
 
 export const getPublicStudyMetaFn = createServerFn({ method: "GET" })
-  .inputValidator(z.object({ studyId: z.number().int().positive() }))
+  .validator(z.object({ studyId: z.number().int().positive() }))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: study, error } = await supabaseAdmin
@@ -165,7 +165,7 @@ export const getPublicStudyMetaFn = createServerFn({ method: "GET" })
   });
 
 export const submitSurveyResponseFn = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     z.object({
       studyId: z.number().int().positive(),
       version: z.string().min(1),
@@ -216,7 +216,7 @@ export const submitSurveyResponseFn = createServerFn({ method: "POST" })
   });
 
 export const withdrawSurveyResponseFn = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     z.object({
       studyId: z.number().int().positive(),
       withdrawalCode: z.string().trim().min(6).max(64),
@@ -260,7 +260,7 @@ export const getMyResearchRoleFn = createServerFn({ method: "GET" })
 
 export const getResearchDashboardDataFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ studyId: z.number().int().positive() }))
+  .validator(z.object({ studyId: z.number().int().positive() }))
   .handler(async ({ context, data }): Promise<DashboardPayload> => {
     const { role, email } = await requireResearcherContext(context.supabase);
 
@@ -331,7 +331,7 @@ export const getResearchDashboardDataFn = createServerFn({ method: "GET" })
 
 export const markResearchVisitedFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ studyId: z.number().int().positive() }))
+  .validator(z.object({ studyId: z.number().int().positive() }))
   .handler(async ({ context, data }) => {
     const { email } = await requireResearcherContext(context.supabase);
     const nowIso = new Date().toISOString();
@@ -349,7 +349,7 @@ export const markResearchVisitedFn = createServerFn({ method: "POST" })
 
 export const saveFindingMemoFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.object({
       studyId: z.number().int().positive(),
       findingKey: z.string().min(1).max(120),
@@ -380,7 +380,7 @@ export const saveFindingMemoFn = createServerFn({ method: "POST" })
 
 export const createThemeCodeFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.object({
       studyId: z.number().int().positive(),
       name: z.string().trim().min(1).max(80),
@@ -406,7 +406,7 @@ export const createThemeCodeFn = createServerFn({ method: "POST" })
 
 export const toggleResponseThemeTagFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.object({
       responseId: z.string().uuid(),
       questionId: z.string().min(1).max(16),
@@ -450,7 +450,7 @@ export const toggleResponseThemeTagFn = createServerFn({ method: "POST" })
 
 export const exportResponsesCsvFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ studyId: z.number().int().positive() }))
+  .validator(z.object({ studyId: z.number().int().positive() }))
   .handler(async ({ context, data }) => {
     const { email } = await requireResearcherContext(context.supabase);
 
@@ -531,7 +531,7 @@ export const exportResponsesCsvFn = createServerFn({ method: "POST" })
 
 export const addResearcherRoleFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.object({
       email: z.string().trim().email(),
       role: z.enum(["owner", "researcher"]),
@@ -557,7 +557,7 @@ export const addResearcherRoleFn = createServerFn({ method: "POST" })
 
 export const removeResearcherRoleFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ email: z.string().trim().email() }))
+  .validator(z.object({ email: z.string().trim().email() }))
   .handler(async ({ context, data }) => {
     const { role } = await requireResearcherContext(context.supabase);
     if (role !== "owner") throw new Error("Only the study owner can manage access.");
@@ -583,7 +583,7 @@ export const removeResearcherRoleFn = createServerFn({ method: "POST" })
 
 export const closeResearchStudyFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ studyId: z.number().int().positive() }))
+  .validator(z.object({ studyId: z.number().int().positive() }))
   .handler(async ({ context, data }) => {
     const { role } = await requireResearcherContext(context.supabase);
     if (role !== "owner") throw new Error("Only the study owner can close the study.");
@@ -609,7 +609,7 @@ export const closeResearchStudyFn = createServerFn({ method: "POST" })
 
 export const deleteAllStudyDataFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     z.object({
       studyId: z.number().int().positive(),
       confirmText: z.literal("DELETE STUDY DATA"),
