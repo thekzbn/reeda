@@ -201,6 +201,42 @@ export type Database = {
         }
         Relationships: []
       }
+      finding_memos: {
+        Row: {
+          content: string
+          finding_key: string
+          id: string
+          study_id: number
+          updated_at: string
+          updated_by_email: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          content?: string
+          finding_key: string
+          id?: string
+          study_id: number
+          updated_at?: string
+          updated_by_email?: string | null
+        }
+        Update: {
+          content?: string
+          finding_key?: string
+          id?: string
+          study_id?: number
+          updated_at?: string
+          updated_by_email?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finding_memos_study_id_fkey"
+            columns: ["study_id"]
+            isOneToOne: false
+            referencedRelation: "research_studies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       note_references: {
         Row: {
           citation_key: string
@@ -295,12 +331,253 @@ export type Database = {
         }
         Relationships: []
       }
+      research_export_log: {
+        Row: {
+          export_format: string
+          exported_at: string
+          exported_by_email: string
+          id: string
+          response_count: number
+          study_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          export_format?: string
+          exported_at?: string
+          exported_by_email: string
+          id?: string
+          response_count?: number
+          study_id: number
+        }
+        Update: {
+          export_format?: string
+          exported_at?: string
+          exported_by_email?: string
+          id?: string
+          response_count?: number
+          study_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_export_log_study_id_fkey"
+            columns: ["study_id"]
+            isOneToOne: false
+            referencedRelation: "research_studies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      research_studies: {
+        Row: {
+          active_version: string
+          closed_at: string | null
+          created_at: string
+          id: number
+          scheduled_deletion_at: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active_version?: string
+          closed_at?: string | null
+          created_at?: string
+          id: number
+          scheduled_deletion_at?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active_version?: string
+          closed_at?: string | null
+          created_at?: string
+          id?: number
+          scheduled_deletion_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      researcher_roles: {
+        Row: {
+          added_by_email: string | null
+          created_at: string
+          email: string
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_by_email?: string | null
+          created_at?: string
+          email: string
+          role: string
+        }
+        Update: {
+          added_by_email?: string | null
+          created_at?: string
+          email?: string
+          role?: string
+        }
+        Relationships: []
+      }
+      researcher_visits: {
+        Row: {
+          email: string
+          last_visited_at: string
+          study_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          email: string
+          last_visited_at?: string
+          study_id: number
+        }
+        Update: {
+          email?: string
+          last_visited_at?: string
+          study_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "researcher_visits_study_id_fkey"
+            columns: ["study_id"]
+            isOneToOne: false
+            referencedRelation: "research_studies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      response_theme_tags: {
+        Row: {
+          applied_at: string
+          applied_by_email: string
+          code_id: string
+          id: string
+          question_id: string
+          response_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          applied_at?: string
+          applied_by_email: string
+          code_id: string
+          id?: string
+          question_id: string
+          response_id: string
+        }
+        Update: {
+          applied_at?: string
+          applied_by_email?: string
+          code_id?: string
+          id?: string
+          question_id?: string
+          response_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "response_theme_tags_code_id_fkey"
+            columns: ["code_id"]
+            isOneToOne: false
+            referencedRelation: "theme_codes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "response_theme_tags_response_id_fkey"
+            columns: ["response_id"]
+            isOneToOne: false
+            referencedRelation: "survey_responses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      survey_responses: {
+        Row: {
+          answers: NonNullable<Json>
+          duration_seconds: number | null
+          id: string
+          questionnaire_version: string
+          study_id: number
+          submitted_at: string
+          withdrawal_token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers: NonNullable<Json>
+          duration_seconds?: number | null
+          id?: string
+          questionnaire_version?: string
+          study_id: number
+          submitted_at?: string
+          withdrawal_token_hash: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          duration_seconds?: number | null
+          id?: string
+          questionnaire_version?: string
+          study_id?: number
+          submitted_at?: string
+          withdrawal_token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_responses_study_id_fkey"
+            columns: ["study_id"]
+            isOneToOne: false
+            referencedRelation: "research_studies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      theme_codes: {
+        Row: {
+          created_at: string
+          created_by_email: string | null
+          id: string
+          name: string
+          study_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by_email?: string | null
+          id?: string
+          name: string
+          study_id: number
+        }
+        Update: {
+          created_at?: string
+          created_by_email?: string | null
+          id?: string
+          name?: string
+          study_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "theme_codes_study_id_fkey"
+            columns: ["study_id"]
+            isOneToOne: false
+            referencedRelation: "research_studies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      current_user_email: { Args: Record<PropertyKey, never>; Returns: string }
+      get_researcher_role: { Args: Record<PropertyKey, never>; Returns: string }
+      is_research_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_researcher: { Args: Record<PropertyKey, never>; Returns: boolean }
+      purge_expired_research_studies: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never
