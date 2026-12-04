@@ -96,9 +96,9 @@ function ResearchDashboardPage() {
 
   if (dashboardQuery.isLoading) {
     return (
-      <div className="min-h-screen">
+      <div className="min-h-screen bg-background">
         <AppHeader email={user.email} />
-        <main className="mx-auto flex max-w-5xl items-center gap-2 px-6 py-16 text-sm text-muted-foreground">
+        <main className="mx-auto flex max-w-3xl items-center gap-2 px-6 py-12 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" />
           Loading research workspace...
         </main>
@@ -108,20 +108,21 @@ function ResearchDashboardPage() {
 
   if (dashboardQuery.isError || !dashboardQuery.data) {
     return (
-      <div className="min-h-screen">
+      <div className="min-h-screen bg-background">
         <AppHeader email={user.email} />
-        <main className="mx-auto max-w-xl px-6 py-16">
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">
+        <main className="mx-auto max-w-3xl px-6 py-12">
+          <Link
+            to="/"
+            className="text-xs text-muted-foreground transition-colors hover:text-foreground"
+          >
+            &larr; Back to library
+          </Link>
+          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-foreground">
             Research access required
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Your account ({user.email}) does not have permission to view this research workspace.
           </p>
-          <div className="mt-6">
-            <Link to="/" className="text-sm text-primary underline underline-offset-4">
-              &larr; Return to your library
-            </Link>
-          </div>
         </main>
       </div>
     );
@@ -138,26 +139,33 @@ function ResearchDashboardPage() {
   ];
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-background">
       <AppHeader email={user.email} />
 
-      <main className="mx-auto max-w-5xl px-6 py-8">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
-          <div>
-            <p className="text-xs text-muted-foreground">
-              Study 1 · v{payload.study.active_version} · {payload.study.status}
-            </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
-              {payload.study.title}
-            </h1>
-          </div>
+      <main className="mx-auto max-w-3xl px-6 py-12">
+        <div>
+          <Link
+            to="/"
+            className="text-xs text-muted-foreground transition-colors hover:text-foreground"
+          >
+            &larr; Back to library
+          </Link>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                {payload.study.title}
+              </h1>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Study 1 · v{payload.study.active_version} · {payload.study.status}
+              </p>
+            </div>
+
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="squircle text-xs"
+              className="squircle h-9 text-xs font-medium"
               disabled={exporting}
               onClick={() => void handleExportCsv()}
             >
@@ -167,10 +175,9 @@ function ResearchDashboardPage() {
           </div>
         </div>
 
-        {/* View tabs */}
         <nav
           aria-label="Research dashboard views"
-          className="mt-4 flex flex-wrap gap-1 border-b border-border pb-3"
+          className="mt-6 flex flex-wrap gap-1 border-b border-border pb-3"
         >
           {tabs
             .filter((t) => !t.ownerOnly || payload.role === "owner")

@@ -36,7 +36,7 @@ export function FindingChart({
   );
 
   return (
-    <div className="mt-4 rounded-lg border border-border bg-background p-4">
+    <div className="mt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-medium text-muted-foreground">{title}</p>
         {hasSecondary && (
@@ -65,13 +65,13 @@ export function FindingChart({
             <div key={row.label} className="space-y-1">
               <div className="flex items-baseline justify-between gap-3 text-xs">
                 <span className="text-foreground">{row.label}</span>
-                <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+                <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
                   {row.count} of {row.total}
                   {hasSecondary ? ` vs ${secondaryCount}` : ""}
                 </span>
               </div>
               <div className="space-y-1">
-                <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                   <div
                     className="h-full rounded-full bg-primary transition-all"
                     style={{ width: `${primaryWidth}%` }}
