@@ -138,7 +138,7 @@ Reeda is licensed under the [GNU Affero General Public License v3.0](https://git
 
 ## Links
 
-- [Website](https://reeda.lovable.app/welcome)
-- [Privacy](https://reeda.lovable.app/privacy)
-- [Terms](https://reeda.lovable.app/terms)
+- [Website](https://reeda.quing.thekzbn.name.ng/welcome)
+- [Privacy](https://reeda.quing.thekzbn.name.ng/privacy)
+- [Terms](https://reeda.quing.thekzbn.name.ng/terms)
 - [GitHub](https://github.com/thekzbn/reeda)
