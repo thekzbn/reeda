@@ -12,7 +12,7 @@ test.describe("PDF Annotations", () => {
     await page.goto("/test");
 
     // Require the PDF text layer to be visible and rendered
-    const textLayer = page.locator(".pdf-text-layer").first();
+    const textLayer = page.locator(".pdf-page-container .textLayer").first();
     await expect(textLayer).toBeVisible({ timeout: 30000 });
 
     const spans = textLayer.locator("span");
