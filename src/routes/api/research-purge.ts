@@ -22,8 +22,7 @@ export const Route = createFileRoute("/api/research-purge")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const supabaseUrl =
-          import.meta.env["VITE_SUPABASE_URL"] || process.env["SUPABASE_URL"];
+        const supabaseUrl = import.meta.env["VITE_SUPABASE_URL"] || process.env["SUPABASE_URL"];
         const publishableKey =
           import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
           process.env["SUPABASE_PUBLISHABLE_KEY"];
