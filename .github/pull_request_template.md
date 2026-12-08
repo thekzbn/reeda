@@ -1,45 +1,37 @@
-## Outcome Summary
-
-<!-- Provide a concise 1-2 sentence summary of what this pull request delivers. -->
+<!-- Title: <type>(<scope>): <short outcome summary> -->
 
 ### Why this change was made:
 
-<!--
-Provide a thorough, narrative paragraph explaining the primary motivation, user problem, or diagnostic root cause.
-Explain the exact outcome this change delivers to the user or system before detailing code changes.
--->
+<!-- One or two paragraphs: the problem, root cause or request, and what this change achieves. -->
 
 ### Changes made:
 
-<!--
-Provide a descriptive narrative overview of the technical solution, supported by bulleted details for specific component modifications.
--->
+<!-- One sentence on the approach, then one line per change: what changed and why ([+] added, [:] changed, [-] removed). -->
 
--
+- 
 
 ---
 
-## Verification & Testing
+## Verification
 
-### Automated Checks
+<!-- List exactly what you ran and what you checked by hand. -->
 
-- [ ] `bun run lint` passes with zero errors
-- [ ] `bun run typecheck` passes with zero errors
+- [ ] `bun run lint` passes
+- [ ] `bun run typecheck` passes
 - [ ] `bun run build` succeeds
-- [ ] `bun run test:e2e` passes (Playwright end-to-end tests)
+- [ ] `bun run test:e2e` passes
+- [ ] Tested on the `/test` fixture
+- [ ] Checked light and dark themes and small screens
+- [ ] No unhandled console errors
 
-### Manual Verification
+## Documentation
 
-<!-- Describe manual verification steps performed (e.g. on /test fixture, PDF rendering, annotations, notes export) -->
+- [ ] I updated the docs this change affects (README, references, changelog, `AGENTS.md`), **or** I explain below why no docs needed to change.
 
-- [ ] Tested on `/test` fixture environment
-- [ ] Verified UI responsiveness and theme compatibility (light & dark modes)
-- [ ] Verified no unhandled console errors during user interactions
-
----
+<!-- If no docs changed, say why here. -->
 
 ## Checklist
 
-- [ ] Follows the project's outcome-first commit and description standards
-- [ ] Preserves existing git history without squashing published commits
-- [ ] Does not contain unintended whitespace or formatting diffs
+- [ ] Commits follow the format in `AGENTS.md`
+- [ ] Writing follows `WRITING.md`
+- [ ] No force-pushes or rewritten published history
