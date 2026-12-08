@@ -63,6 +63,7 @@ Reeda includes a dedicated development test fixture route at `/test` to exercise
 
 - **Default Fixture:** `http://localhost:8080/test` loads `sample-document.pdf` with sample text layers, annotation overlays, and enabled plugin slots.
 - **Long Document Fixture:** `http://localhost:8080/test?fixture=long` loads a multi-page PDF fixture for scrolling and long-form selection testing.
+- **Research routes:** The anonymous participant survey is at `/form/1` (withdrawal at `/form/1/withdraw`), and the role-gated `/dashboard` is where findings are reviewed. Both need `SUPABASE_SERVICE_ROLE_KEY` on the server (see the README's environment variables).
 - **Plugin Testing:** Plugins such as _Publish & Report_ (`plugin-publish-report`) are automatically activated on `/test` to enable full verification of note templates (Cornell, Executive Summary) and PDF/HTML exports.
 
 ### Running End-to-End Tests
@@ -87,23 +88,32 @@ bunx playwright test --ui
 
 ---
 
-## 5. Git Commit Standards (Outcome-Centric & Richly Descriptive)
+## 5. Documentation and Commit Standards
 
-All commits in Reeda must follow our **outcome-centric, narrative-driven commit standard**:
+Every change updates the documentation it affects: the README, technical references, setup steps, the changelog and these agent instructions. If a change has no documentation impact, say so in the pull request and explain why. Do not make filler documentation edits to satisfy this rule.
 
-1. **Outcome-First Rationale (Foremost Paragraphs):** State the primary motivation, user problem, or diagnostic root cause in the first body paragraph. Explain _why_ the change was made and what user or architectural outcome it achieves before explaining the implementation.
-2. **Explanatory Paragraphs + Structured Details:** Combine narrative explanations with itemized file and logic details.
-3. **Commit Template:**
-   ```text
-   <type>(<scope>): <short outcome summary line>
+User-facing changes also get an entry under `Unreleased` in [CHANGELOG.md](CHANGELOG.md). Write docs, commits and interface copy following [WRITING.md](WRITING.md).
 
-   Why this change was made:
-   [Provide a thorough, narrative paragraph explaining the core motivation, user request, or diagnostic root cause. Explain the exact outcome this change delivers to the user or system.]
+Every commit and pull request uses this format:
 
-   Changes made:
-   [Provide a descriptive narrative overview of the technical solution, supported by bulleted details for specific component modifications.]
-   - Itemized file/logic change details...
-   ```
+```text
+<type>(<scope>): <short outcome summary>
+
+Why this change was made:
+<One or two paragraphs: the problem, root cause or request, and what the change achieves for the user or the project.>
+
+Changes made:
+<One sentence on the approach.>
+- <What changed and why> ([+] path/to/added-file)
+- <What changed and why> ([:] path/to/changed-file)
+- <What changed and why> ([-] path/to/removed-file)
+```
+
+`[+]` marks an added file, `[:]` a changed file and `[-]` a removed file. Each item says what changed and why, not just the path.
+
+Types: `feat` (new capability), `fix` (bug fix), `docs` (documentation only), `style` (visual or formatting changes with no behaviour change), `refactor` (code changes with no behaviour change), `test` (tests only), `ci` (workflows and automation), `chore` (tooling and maintenance).
+
+Pull requests use the same headings, plus a **Verification** section that lists exactly what was run and what was checked by hand.
 
 ---
 
@@ -114,3 +124,6 @@ When opening a pull request:
 1. **Use the PR Template:** Fill in the outcome-first explanation, motivation, and changes list.
 2. **Pass All CI Checks:** Ensure `bun run lint`, `bun run typecheck`, `bun run build`, and `bun run test:e2e` pass locally.
 3. **Include Verification Evidence:** Describe how the changes were verified on `/test` or in production builds, including screenshots or console logs when applicable.
+4. **Update the Docs:** Tick the documentation box in the template, or explain why no docs needed to change.
+
+Report security problems privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
