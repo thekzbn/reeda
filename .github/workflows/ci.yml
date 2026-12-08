@@ -35,6 +35,12 @@ jobs:
     name: End-to-End Tests (Playwright)
     runs-on: ubuntu-latest
     needs: verify
+    # The app throws at startup without Supabase settings. The e2e test only
+    # uses localStorage, so placeholders are enough and CI never touches the
+    # real backend.
+    env:
+      VITE_SUPABASE_URL: http://127.0.0.1:54321
+      VITE_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-key
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
